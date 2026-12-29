@@ -1,0 +1,52 @@
+# Course grouping rules for one major. Block names must match MyBK's
+# "tenkhoikienthuc" (case, spacing and dash style are ignored).
+
+match:
+  # Matches when MyBK's major name contains one of these.
+  majorNames:
+    - Khoa học Máy tính
+  # Used only when the major name is unavailable (e.g. after logging out):
+  # having one of these courses in the course list identifies the major.
+  identifyingCourses:
+    - CO4337 # Đồ án Tốt nghiệp (Khoa học Máy tính)
+
+# "*" marks where blocks not listed here are placed.
+blockOrder:
+  - Chứng chỉ giáo dục quốc phòng
+  - Chứng chỉ giáo dục thể chất
+  - NGOAICTDT
+  - Ngoại ngữ
+  - Các môn toán và khoa học tự nhiên khác
+  - Toán
+  - Khoa học tự nhiên
+  - Kinh tế - chính trị - pháp luật
+  - Nhập môn
+  - Con người và môi trường
+  - Quản lý
+  - Cơ sở ngành
+  - Chuyên ngành
+  - "*"
+  - Tốt nghiệp
+
+# Splits a MyBK block into smaller groups, displayed in this order.
+# Exactly one group per block has "rest: true" and takes the remaining courses.
+split:
+  Chuyên ngành:
+    - name: Bắt buộc
+      courses:
+        - CO3001 # Công nghệ Phần mềm
+        - CO3005 # Nguyên lý Ngôn ngữ Lập trình
+        - CO3093 # Mạng máy tính
+    - name: Tự chọn nhóm A
+      courses:
+        - CO3101 # Đồ án Tổng hợp - hướng Trí tuệ Nhân tạo
+        - CO3103 # Đồ án Tổng hợp - hướng Công nghệ Phần mềm
+        - CO3119 # Đồ án Mạng máy tính
+        - CO3127 # Đồ án Tổng hợp - hướng Kỹ thuật Dữ liệu
+    - name: Tự chọn nhóm B
+      courses:
+        - CO3107 # Đồ án Đa ngành - hướng Trí tuệ Nhân tạo
+        - CO3109 # Đồ án Đa ngành - hướng Công nghệ Phần mềm
+        - CO3111 # Đồ án Đa ngành - hướng Hệ thống Thông tin
+    - name: Tự chọn nhóm C
+      rest: true

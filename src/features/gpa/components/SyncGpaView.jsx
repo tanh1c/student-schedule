@@ -36,6 +36,8 @@ import {
   convertToGpa4,
   getLetterGrade,
 } from "../utils/gpaGradeScale";
+import { groupCourses } from "../utils/courseGroups";
+import { courseGroupRules } from "../config";
 
 export default function SyncGpaView() {
   const [isSyncing, setIsSyncing] = useState(false);
@@ -240,38 +242,11 @@ export default function SyncGpaView() {
   };
 
   const processDetails = (data) => {
-    const groups = {};
-
-    data.forEach(item => {
-      if (!item.mamonhoc) return;
-
-      const kktName = item.tenkhoikienthuc || "Khác";
-
-      if (!groups[kktName]) {
-        groups[kktName] = {
-          name: kktName,
-          creditsRequired: item.tcyeucau || 0,
-          creditsEarned: item.tcdat || 0,
-          isCompleted: item.hoanthanh === "1",
-          subjects: []
-        };
-      }
-
-      const exists = groups[kktName].subjects.find(s => s.code === item.mamonhoc);
-      if (!exists) {
-        const isNoScore = !item.diemso || item.diemso === "--";
-
-        groups[kktName].subjects.push({
-          code: item.mamonhoc,
-          name: item.tenmonhoc,
-          credits: item.sotc,
-          score: item.diemso,
-          grade: item.diemchu,
-          passed: item.diemdat === "1",
-          isIncomplete: isNoScore
-        });
-      }
-    });
+    const groups = groupCourses(
+      data,
+      mybkApi.getUserData()?.major?.nameVi,
+      courseGroupRules
+    );
 
     setGroupedCourses(groups);
     // Expand all groups by default
@@ -326,7 +301,8 @@ export default function SyncGpaView() {
             <div className="flex flex-col gap-1">
               {groupKeys.map((kktKey, idx) => {
                 const isActive = activeGroup === idx;
-                const shortName = kktKey.length > 16 ? kktKey.substring(0, 14) + '...' : kktKey;
+                const shortName = groupedCourses[kktKey].shortName
+                  ?? (kktKey.length > 16 ? kktKey.substring(0, 14) + '...' : kktKey);
 
                 return (
                   <button
@@ -453,6 +429,9 @@ export default function SyncGpaView() {
                   {groupedCourses[kktKey].name}
                 </h3>
                 <p className="text-xs text-muted-foreground mt-0.5">
+                  {groupedCourses[kktKey].parentBlock && (
+                    <>Đạt {groupedCourses[kktKey].passedCredits} TC • Cả khối {groupedCourses[kktKey].parentBlock}: </>
+                  )}
                   {groupedCourses[kktKey].creditsEarned}/{groupedCourses[kktKey].creditsRequired} TC
                   {groupedCourses[kktKey].isCompleted && (
                     <span className="ml-2 text-green-600">✓ Hoàn thành</span>
