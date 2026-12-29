@@ -1,13 +1,21 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
+import yaml from '@rollup/plugin-yaml'
 import path from 'path'
 import { fileURLToPath } from 'url'
+import { validateCourseGroupRules } from './src/features/gpa/utils/validateCourseGroupRules.js'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react()],
+  plugins: [
+    react(),
+    yaml({
+      include: 'src/features/gpa/config/*.yml',
+      transform: validateCourseGroupRules,
+    }),
+  ],
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
