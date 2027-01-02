@@ -36,7 +36,7 @@ import {
   convertToGpa4,
   getLetterGrade,
 } from "../utils/gpaGradeScale";
-import { groupCourses } from "../utils/courseGroups";
+import { dedupeCourses, groupCourses } from "../utils/courseGroups";
 import { courseGroupRules } from "../config";
 
 export default function SyncGpaView() {
@@ -64,7 +64,6 @@ export default function SyncGpaView() {
         const parsedDetails = JSON.parse(savedDetails);
 
         setSummary(parsedSummary);
-        setRawDetails(parsedDetails);
         processDetails(parsedDetails);
       } catch (e) {
         console.error("Failed to load saved GPA data", e);
@@ -225,7 +224,6 @@ export default function SyncGpaView() {
 
       const detailRes = await mybkApi.getGpaDetail(studentId);
       if (detailRes.success && Array.isArray(detailRes.data)) {
-        setRawDetails(detailRes.data);
         localStorage.setItem("mybk_gpa_details", JSON.stringify(detailRes.data));
         processDetails(detailRes.data);
         setPredictedScores({});
@@ -242,12 +240,11 @@ export default function SyncGpaView() {
   };
 
   const processDetails = (data) => {
-    const groups = groupCourses(
-      data,
-      mybkApi.getUserData()?.major?.nameVi,
-      courseGroupRules
-    );
+    const majorName = mybkApi.getUserData()?.major?.nameVi;
+    const courses = dedupeCourses(data, majorName, courseGroupRules);
+    const groups = groupCourses(courses, majorName, courseGroupRules);
 
+    setRawDetails(courses);
     setGroupedCourses(groups);
     // Expand all groups by default
     const expanded = {};

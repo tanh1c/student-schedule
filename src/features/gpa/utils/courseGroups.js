@@ -55,6 +55,38 @@ function toSubject(item) {
   };
 }
 
+const parseScore = (item) => {
+  const score = parseFloat(item.diemso);
+  return Number.isNaN(score) ? -1 : score;
+};
+
+/**
+ * MyBK can list one course in several blocks (e.g. both "Chuyên ngành" and the
+ * free electives). Keep a single entry per course code so it counts only once:
+ * the passed one, then the higher score, then the one whose block is listed in
+ * the major's rules. Only that last tie-break needs `majorName` and `allRules`,
+ * so GPA totals do not depend on them.
+ */
+export function dedupeCourses(details, majorName, allRules = []) {
+  const rules = findRules(allRules, details, majorName);
+  const listedBlocks = new Set(rules?.blockOrder.map(normalizeName));
+  const isListed = (item) => listedBlocks.has(normalizeName(item.tenkhoikienthuc));
+  const isBetter = (a, b) =>
+    (Number(a.diemdat === "1") - Number(b.diemdat === "1") ||
+      parseScore(a) - parseScore(b) ||
+      Number(isListed(a)) - Number(isListed(b))) > 0;
+
+  const kept = new Map();
+  details.forEach((item) => {
+    const current = kept.get(item.mamonhoc);
+    if (!current || isBetter(item, current)) kept.set(item.mamonhoc, item);
+  });
+
+  return details.filter(
+    (item) => !item.mamonhoc || kept.get(item.mamonhoc) === item
+  );
+}
+
 /**
  * Group MyBK courses by knowledge block, splitting and ordering the blocks by
  * the rules of the student's major (see ../config). Majors without rules keep
