@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { MYBK_WORKSPACE_SYNC_EVENT } from "@shared/constants/mybkAuth";
+import { dedupeCourses } from "@/features/gpa/utils/courseGroups";
 import { calculatePreciseCurrentGpa } from "@/features/gpa/utils/gpaGradeScale";
 import { calculateSemesterGpa } from "@/features/roadmap/utils/gpa";
 import {
@@ -240,7 +241,7 @@ function loadDashboardSnapshot() {
     ?? roadmapSemesterSummaries[0]
     ?? null;
 
-  const gpaSnapshot = calculatePreciseCurrentGpa(gpaDetails);
+  const gpaSnapshot = calculatePreciseCurrentGpa(dedupeCourses(gpaDetails));
   const openRegistrationPeriods = registrationPeriods
     .filter((period) => period?.status === "open")
     .slice(0, 1);
